@@ -545,6 +545,65 @@
       text-decoration: none;
     }
 
+    .app-footer {
+      text-align: center;
+      padding: 4px 0 28px;
+    }
+
+    .app-footer a {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: underline;
+      display: inline-block;
+      padding: 10px 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 140%);
+      max-width: min(92vw, 440px);
+      width: max-content;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1F2937;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+    }
+
+    .toast-btn {
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #1F2937;
+      font: inherit;
+      font-weight: 800;
+      padding: 6px 12px;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .toast-btn[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast { transition: none; }
+    }
+
     .small-btn.danger:hover {
       color: #B91C1C;
     }
@@ -634,6 +693,15 @@
       </div>
       <div id="backupStatus" class="status-note" role="status" aria-live="polite"></div>
     </section>
+
+    <footer class="app-footer">
+      <a id="privacyLink" href="./privacy.html">سیاسەتی تایبەتمەندی</a>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastBtn" class="toast-btn" type="button" hidden></button>
   </div>
 
   <div id="confirmBackdrop" class="modal-backdrop">
@@ -667,6 +735,10 @@
         installBtn: "دامەزراندن",
         noteLabel: "تێبینی",
         dailyBadge: "🌅 پەیامی ئەمڕۆ",
+        updatedMsg: "ئەپەکە نوێ کرایەوە ✨",
+        privacyLink: "سیاسەتی تایبەتمەندی",
+        updateReady: "وەشانێکی نوێ ئامادەیە",
+        updateNow: "نوێکردنەوە",
         backToDaily: "↩ پەیامی ئەمڕۆ",
         favAdd: "زیادکردن بۆ دڵخوازەکان",
         favRemove: "لابردن لە دڵخوازەکان",
@@ -731,6 +803,10 @@
         installBtn: "Install",
         noteLabel: "Note",
         dailyBadge: "🌅 Today's message",
+        updatedMsg: "The app was updated ✨",
+        privacyLink: "Privacy policy",
+        updateReady: "A new version is ready",
+        updateNow: "Update",
         backToDaily: "↩ Today's message",
         favAdd: "Add to favorites",
         favRemove: "Remove from favorites",
@@ -1106,6 +1182,8 @@
       el("exportBtn").textContent = t.exportBtn;
       el("importBtn").textContent = t.importBtn;
       el("backupStatus").textContent = "";
+      el("privacyLink").textContent = t.privacyLink;
+      el("privacyLink").href = currentLang === "en" ? "./privacy.html#en" : "./privacy.html";
 
       if (messagesLoaded) showDaily();
       renderMoods();
@@ -1382,11 +1460,73 @@
       el("installBanner").classList.remove("show");
     });
 
+    // ---------- Automatic updates ----------
+    // When a new version is on the site, the app picks it up by itself:
+    // no reinstall, and saved entries/favourites are never touched.
+    let swReg = null;
+    let pageVersion = null;
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then((reg) => { swReg = reg; }).catch(() => {});
       });
     }
+
+    function showToast(text, actionText, onAction) {
+      const box = el("toast");
+      el("toastText").textContent = text;
+      const btn = el("toastBtn");
+      btn.hidden = !actionText;
+      btn.textContent = actionText || "";
+      btn.onclick = onAction || null;
+      box.classList.add("show");
+      clearTimeout(showToast.t);
+      if (!actionText) showToast.t = setTimeout(() => box.classList.remove("show"), 3500);
+    }
+
+    // A fingerprint of the page on the site (changes whenever index.html is updated)
+    function siteVersion() {
+      return fetch("./index.html", { method: "HEAD", cache: "no-store" })
+        .then((r) => (r.ok ? r.headers.get("etag") || r.headers.get("last-modified") : null))
+        .catch(() => null);
+    }
+
+    function safeToReload() {
+      const typing = el("noteInput").value.trim().length > 0;
+      const dialogOpen = el("confirmBackdrop").classList.contains("show");
+      return !typing && !dialogOpen;
+    }
+
+    function applyUpdate() {
+      try { sessionStorage.setItem("behappy_updated", "1"); } catch {}
+      location.reload();
+    }
+
+    function checkForUpdate() {
+      if (!navigator.onLine) return;
+      if (swReg) swReg.update().catch(() => {});
+      siteVersion().then((v) => {
+        if (!v) return;
+        if (!pageVersion) { pageVersion = v; return; }
+        if (v === pageVersion) return;
+        const t = UI[currentLang];
+        if (safeToReload()) applyUpdate();
+        else showToast(t.updateReady, t.updateNow, applyUpdate);
+      });
+    }
+
+    siteVersion().then((v) => { pageVersion = v; });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForUpdate();
+    });
+    setInterval(() => { if (document.visibilityState === "visible") checkForUpdate(); }, 30 * 60 * 1000);
+
+    try {
+      if (sessionStorage.getItem("behappy_updated")) {
+        sessionStorage.removeItem("behappy_updated");
+        setTimeout(() => showToast(UI[currentLang].updatedMsg), 600);
+      }
+    } catch {}
 
     applyLanguage(currentLang);
     loadMessages();
