@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be happy — دڵخۆش بە</title>
+  <meta name="theme-color" content="#F97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Be happy" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <style>
+    :root {
+      --bg: #FFF7ED;
+      --surface: #FFFFFF;
+      --surface-soft: #FFEDD5;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --primary: #F97316;
+      --primary-dark: #C2410C;
+      --btn: #C2410C;
+      --btn-hover: #9A3412;
+      --accent: #F59E0B;
+      --border: #FED7AA;
+      --shadow: 0 12px 30px rgba(249, 115, 22, 0.12);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif;
+      background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 0;
+    }
+
+    .brand-logo {
+      display: block;
+      height: 104px;
+      width: auto;
+      margin: 0 auto;
+    }
+
+    /* Header: logo centred, subtitle and language buttons under it */
+    .topbar {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .topbar .brand {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .lang-group {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--btn);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .hero-desc {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .quote-box {
+      background: var(--surface-soft);
+      border-inline-start: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .quote-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      line-height: 1.6;
+    }
+
+    .quote-tag {
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .answer-wrap {
+      margin-top: 10px;
+    }
+
+    .answer-btn {
+      border: 1px dashed var(--primary-dark);
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .answer-text {
+      margin: 10px 0 0;
+      font-weight: 700;
+      color: #166534;
+      line-height: 1.6;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--btn);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-hover);
+    }
+
+    .btn:focus-visible,
+    .lang-btn:focus-visible,
+    .mood-btn:focus-visible {
+      outline: 3px solid #1F2937;
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .delete-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .delete-btn:hover {
+      background: var(--surface-soft);
+      color: #B91C1C;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 41, 55, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .btn-danger {
+      background: #B91C1C;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #991B1B;
+    }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .btn-soft:hover {
+      background: #fed7aa;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mood-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 8px 2px;
+      min-height: 44px;
+      font-weight: 700;
+      font-size: clamp(0.66rem, 3vw, 0.85rem);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: 0.2s ease;
+      overflow: hidden;
+    }
+
+    .mood-btn span:not(.emoji) {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .mood-btn span.emoji {
+      font-size: 1.2rem;
+      line-height: 1.2;
+    }
+
+    .mood-btn.selected {
+      background: var(--surface-soft);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .note-input {
+      width: 100%;
+      min-height: 82px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .note-input:focus {
+      outline: 2px solid rgba(249, 115, 22, 0.35);
+      border-color: var(--primary);
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .entry-item {
+      border: 1px solid var(--border);
+      background: #FFFBF5;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .entry-body {
+      margin: 0;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #1F2937;
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .status-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Daily message + favourite heart */
+    .quote-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      min-height: 32px;
+    }
+
+    .daily-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+
+    .fav-btn {
+      margin-inline-start: auto;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #B91C1C;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      line-height: 1;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .fav-btn[aria-pressed="true"] {
+      background: #FEE2E2;
+      border-color: #FCA5A5;
+    }
+
+    /* Share */
+    .share-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .share-panel[hidden] {
+      display: none;
+    }
+
+    .share-link {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .share-link.wa { background: #15803D; }
+    .share-link.tg { background: #0369A1; }
+    .share-link.more { background: var(--surface-soft); color: var(--text); }
+
+    /* Favourites + backup */
+    .muted-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 10px;
+      line-height: 1.7;
+    }
+
+    .fav-item .entry-body {
+      margin: 0 0 8px;
+    }
+
+    .fav-answer {
+      color: #166534;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 0 0 8px;
+    }
+
+    .fav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .small-btn.danger:hover {
+      color: #B91C1C;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="installBanner" class="install-banner">
+      <div>
+        <strong id="installTitle">دامەزراندنی Be happy</strong>
+        <div id="installSub" style="font-size:0.85rem;opacity:0.85;">بیکەرە ئەپ لەسەر شاشەی مۆبایلەکەت</div>
+      </div>
+      <button id="installBtn" class="btn btn-primary" type="button">دامەزراندن</button>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+
+        <div>
+          <h1 id="appTitle" class="brand-title"><img class="brand-logo" src="./icons/logo-header.png" alt="Be happy" width="257" height="240" /></h1>
+          <p id="appSub" class="brand-sub">وزەی ئەرێنی و تۆماری هەستەکان</p>
+        </div>
+      </div>
+
+      <div class="lang-group" role="group" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="ckb" type="button">کوردی</button>
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+      </div>
+    </header>
+
+    <section class="card">
+
+      <div class="quote-box" aria-live="polite">
+        <div class="quote-head">
+          <span id="dailyBadge" class="daily-badge">🌅 پەیامی ئەمڕۆ</span>
+          <button id="backToDailyBtn" class="link-btn" type="button" hidden>↩ پەیامی ئەمڕۆ</button>
+          <button id="favBtn" class="fav-btn" type="button" aria-pressed="false" aria-label="زیادکردن بۆ دڵخوازەکان">♡</button>
+        </div>
+        <p id="quoteText" class="quote-text"></p>
+        <span id="quoteTag" class="quote-tag"></span>
+        <div id="answerWrap" class="answer-wrap" hidden>
+          <button id="answerBtn" class="answer-btn" type="button" aria-expanded="false">پیشاندانی وەڵام</button>
+          <p id="answerText" class="answer-text" hidden></p>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="nextQuoteBtn" class="btn btn-primary" type="button">پەیامی نوێ ✨</button>
+        <button id="copyQuoteBtn" class="btn btn-soft" type="button">کۆپیکردن</button>
+        <button id="shareBtn" class="btn btn-soft" type="button" aria-expanded="false" aria-controls="sharePanel">ناردن</button>
+      </div>
+      <div id="sharePanel" class="share-panel" hidden>
+        <a id="shareWhatsapp" class="share-link wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="shareTelegram" class="share-link tg" href="#" target="_blank" rel="noopener">Telegram</a>
+        <button id="shareMore" class="share-link more" type="button" hidden>زیاتر…</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 id="moodTitle" class="section-title">هەستی ئەمڕۆت هەڵبژێرە</h3>
+      <div class="mood-grid" id="moodGrid"></div>
+
+      <label id="noteLabel" for="noteInput" class="sr-only">تێبینی</label>
+      <textarea id="noteInput" class="note-input" placeholder="شتێکی جوان یان سوپاسگوزاری ئەمڕۆت بنووسە..."></textarea>
+      <div class="btn-row">
+        <button id="saveEntryBtn" class="btn btn-primary" type="button">پاشەکەوتکردن</button>
+        <button id="clearEntriesBtn" class="btn btn-soft" type="button">سڕینەوەی تۆمارەکان</button>
+      </div>
+      <div id="statusNote" class="status-note" role="status" aria-live="polite"></div>
+
+      <div id="entryList" class="entry-list"></div>
+    </section>
+
+    <section class="card">
+      <h3 id="favTitle" class="section-title">دڵخوازەکانم ❤️</h3>
+      <p id="favEmpty" class="muted-note">هێشتا هیچ پەیامێکت هەڵنەبژاردووە.</p>
+      <div id="favList" class="entry-list"></div>
+    </section>
+
+    <section class="card">
+      <h3 id="backupTitle" class="section-title">پاشەکەوتی داتا</h3>
+      <p id="backupDesc" class="muted-note">تۆمار و دڵخوازەکانت بکە بە فایلێک.</p>
+      <div class="btn-row">
+        <button id="exportBtn" class="btn btn-primary" type="button">هەناردن</button>
+        <button id="importBtn" class="btn btn-soft" type="button">هێنانەوە</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+      <div id="backupStatus" class="status-note" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div id="confirmBackdrop" class="modal-backdrop">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
+      <p id="confirmText"></p>
+      <div class="btn-row">
+        <button id="confirmYes" class="btn btn-danger" type="button">بەڵێ</button>
+        <button id="confirmNo" class="btn btn-soft" type="button">نەخێر</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const UI = {
+      ckb: {
+        dir: "rtl",
+        lang: "ckb",
+        appTitle: "Be happy",
+        appSub: "وزەی ئەرێنی و تۆماری هەستەکان",
+        nextQuote: "پەیامی نوێ ✨",
+        copyQuote: "کۆپیکردن",
+        copied: "کۆپی کرا ✓",
+        moodTitle: "هەستی ئەمڕۆت هەڵبژێرە",
+        placeholder: "شتێکی جوان یان سوپاسگوزاری ئەمڕۆت بنووسە...",
+        saveEntry: "پاشەکەوتکردن",
+        clearEntries: "سڕینەوەی تۆمارەکان",
+        savedMsg: "هەستەکەت بە سەرکەوتوویی پاشەکەوت کرا.",
+        needMoodOrNote: "تکایە هەستێک هەڵبژێرە یان تێبینیەک بنووسە.",
+        installTitle: "دامەزراندنی Be happy",
+        installSub: "بیکەرە ئەپ لەسەر شاشەی مۆبایلەکەت",
+        installBtn: "دامەزراندن",
+        noteLabel: "تێبینی",
+        dailyBadge: "🌅 پەیامی ئەمڕۆ",
+        backToDaily: "↩ پەیامی ئەمڕۆ",
+        favAdd: "زیادکردن بۆ دڵخوازەکان",
+        favRemove: "لابردن لە دڵخوازەکان",
+        favAdded: "زیاد کرا بۆ دڵخوازەکان ❤️",
+        favRemoved: "لە دڵخوازەکان لابرا.",
+        favTitle: "دڵخوازەکانم ❤️",
+        favEmpty: "هێشتا هیچ پەیامێکت هەڵنەبژاردووە. دوگمەی ♡ لەسەر پەیامەکان دابگرە بۆ پاشەکەوتکردنیان.",
+        share: "ناردن",
+        shareMore: "زیاتر…",
+        removeBtn: "لابردن",
+        copyBtn: "کۆپی",
+        backupTitle: "پاشەکەوتی داتا",
+        backupDesc: "تۆمار و دڵخوازەکانت بکە بە فایلێک، تا لە مۆبایلێکی تر یان دوای پاککردنەوەی براوزەر بیانگەڕێنیتەوە.",
+        exportBtn: "هەناردن",
+        importBtn: "هێنانەوە",
+        exportDone: "فایلی پاشەکەوت دابەزی.",
+        exportFailed: "دابەزاندن نەکرا. لە ئەپە دامەزراوەکەدا تاقی بکەرەوە.",
+        nothingToExport: "هێشتا هیچ داتایەک نییە بۆ هەناردن.",
+        importDone: "{e} تۆمار و {f} دڵخواز زیاد کران.",
+        importBad: "ئەم فایلە فایلی پاشەکەوتی Be happy نییە.",
+        showAnswer: "پیشاندانی وەڵام 👀",
+        hideAnswer: "شاردنەوەی وەڵام",
+        answerPrefix: "وەڵام: ",
+        yes: "بەڵێ، بیسڕەوە",
+        no: "نەخێر",
+        deleteBtn: "سڕینەوە",
+        confirmDelete: "دڵنیایت دەتەوێت ئەم تۆمارە بسڕیتەوە؟",
+        confirmClear: "دڵنیایت دەتەوێت هەموو تۆمارەکان بسڕیتەوە؟ ئەمە ناگەڕێتەوە.",
+        deletedMsg: "تۆمارەکە سڕایەوە.",
+        clearedMsg: "هەموو تۆمارەکان سڕانەوە.",
+        nothingToClear: "هیچ تۆمارێک نییە.",
+        copyFailed: "کۆپی نەکرا، تکایە بە دەست کۆپی بکە.",
+        moods: [
+          { id: "happy", emoji: "😄", label: "دڵخۆش" },
+          { id: "calm", emoji: "🌿", label: "ئارام" },
+          { id: "grateful", emoji: "🙏", label: "سوپاسگوزار" },
+          { id: "motivated", emoji: "🔥", label: "بەوزە" }
+        ],
+        quotes: [
+          { text: "هەناسەیەکی قووڵ هەڵمژە؛ تۆ لە زۆر شت بەهێزتریت کە ئەمڕۆ تاقی کراونەتەوە.", tag: "ئارامی و هێز" },
+          { text: "سوپاسگوزاری بۆ شتە بچووکەکان، دەرگای دڵخۆشی گەورە دەکاتەوە.", tag: "سوپاسگوزاری" },
+          { text: "پێویست نییە هەموو شتێک ئەمڕۆ تەواو بێت؛ تەنها هەنگاوێکی بچووک بەسە.", tag: "بەرەو پێشەوە" },
+          { text: "زەردەخەنەیەک لەوانەیە ڕۆژی کەسێکی تر و ڕۆژی خۆشت بگۆڕێت.", tag: "وزەی ئەرێنی" }
+        ]
+      },
+      en: {
+        dir: "ltr",
+        lang: "en",
+        appTitle: "Be happy",
+        appSub: "Daily positivity & mood journal",
+        nextQuote: "New note ✨",
+        copyQuote: "Copy",
+        copied: "Copied ✓",
+        moodTitle: "Pick your mood today",
+        placeholder: "Write something nice or a moment of gratitude today...",
+        saveEntry: "Save entry",
+        clearEntries: "Clear entries",
+        savedMsg: "Your mood entry has been saved.",
+        needMoodOrNote: "Please select a mood or write a short note.",
+        installTitle: "Install Be happy",
+        installSub: "Add it as an app to your home screen",
+        installBtn: "Install",
+        noteLabel: "Note",
+        dailyBadge: "🌅 Today's message",
+        backToDaily: "↩ Today's message",
+        favAdd: "Add to favorites",
+        favRemove: "Remove from favorites",
+        favAdded: "Added to favorites ❤️",
+        favRemoved: "Removed from favorites.",
+        favTitle: "My favorites ❤️",
+        favEmpty: "No favorites yet. Tap ♡ on a message to save it here.",
+        share: "Share",
+        shareMore: "More…",
+        removeBtn: "Remove",
+        copyBtn: "Copy",
+        backupTitle: "Backup",
+        backupDesc: "Save your entries and favorites to a file, so you can restore them on another phone or after clearing your browser.",
+        exportBtn: "Export",
+        importBtn: "Import",
+        exportDone: "Backup file downloaded.",
+        exportFailed: "Download didn't work here. Try it in the installed app.",
+        nothingToExport: "Nothing to export yet.",
+        importDone: "Added {e} entries and {f} favorites.",
+        importBad: "This isn't a Be happy backup file.",
+        showAnswer: "Show answer 👀",
+        hideAnswer: "Hide answer",
+        answerPrefix: "Answer: ",
+        yes: "Yes, delete",
+        no: "Cancel",
+        deleteBtn: "Delete",
+        confirmDelete: "Delete this entry?",
+        confirmClear: "Delete all entries? This cannot be undone.",
+        deletedMsg: "Entry deleted.",
+        clearedMsg: "All entries cleared.",
+        nothingToClear: "There are no entries.",
+        copyFailed: "Couldn't copy, please copy it manually.",
+        moods: [
+          { id: "happy", emoji: "😄", label: "Happy" },
+          { id: "calm", emoji: "🌿", label: "Calm" },
+          { id: "grateful", emoji: "🙏", label: "Grateful" },
+          { id: "motivated", emoji: "🔥", label: "Motivated" }
+        ],
+        quotes: [
+          { text: "Take a deep breath—you are more resilient than everything that tested you today.", tag: "Calm & Strength" },
+          { text: "Gratitude for small moments turns ordinary days into bright ones.", tag: "Gratitude" },
+          { text: "You do not have to finish everything today; one small step is enough.", tag: "Progress" },
+          { text: "A warm smile can shift both your mood and someone else's day.", tag: "Positivity" }
+        ]
+      }
+    };
+
+    let currentLang = localStorage.getItem("behappy_lang") || "ckb";
+    if (!UI[currentLang]) currentLang = "ckb"; // e.g. Arabic was removed
+    // Extra messages are loaded from messages.json (jokes, riddles, logic...)
+    let extraMessages = { ckb: [], en: [] };
+    let currentQuote = null;
+    let answerShown = false;
+    let quoteBag = [];
+    let bagLang = null;
+    let isDaily = false;
+    let messagesLoaded = false;
+
+    // Small stable hash (FNV-1a), used for the daily message and favourite keys
+    function hashStr(s) {
+      let h = 2166136261;
+      for (const ch of String(s)) {
+        h ^= ch.codePointAt(0);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    }
+
+    // The same message for the whole day; it changes at midnight
+    function showDaily() {
+      const list = allQuotes(currentLang);
+      currentQuote = list[hashStr(todayKey() + "|" + currentLang) % list.length];
+      isDaily = true;
+      answerShown = false;
+      renderQuote();
+    }
+
+    function allQuotes(lang) {
+      return UI[lang].quotes.concat(extraMessages[lang] || []);
+    }
+
+    // Shuffled "bag": every message is shown once before any repeats
+    function nextQuote() {
+      const list = allQuotes(currentLang);
+      if (bagLang !== currentLang || quoteBag.length === 0) {
+        quoteBag = list.map((_, i) => i);
+        for (let i = quoteBag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [quoteBag[i], quoteBag[j]] = [quoteBag[j], quoteBag[i]];
+        }
+        bagLang = currentLang;
+        // avoid showing the same message twice in a row
+        if (currentQuote && list.length > 1 && list[quoteBag[quoteBag.length - 1]] === currentQuote) {
+          quoteBag.unshift(quoteBag.pop());
+        }
+      }
+      let next = list[quoteBag.pop()];
+      // skip the message that is already on screen (e.g. today's message)
+      if (next === currentQuote && quoteBag.length > 0) next = list[quoteBag.pop()];
+      currentQuote = next;
+      isDaily = false;
+      answerShown = false;
+      renderQuote();
+    }
+
+    function loadMessages() {
+      return fetch("./messages.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data) return;
+          ["ckb", "en"].forEach((lang) => {
+            if (Array.isArray(data[lang])) {
+              extraMessages[lang] = data[lang].filter((m) => m && typeof m.text === "string");
+            }
+          });
+          bagLang = null; // rebuild the bag with the new messages
+        })
+        .catch(() => {})
+        .finally(() => {
+          messagesLoaded = true;
+          showDaily();
+        });
+    }
+    let selectedMood = null;
+    let deferredPrompt = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function makeId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function getEntries() {
+      try {
+        const list = JSON.parse(localStorage.getItem("behappy_entries") || "[]");
+        if (!Array.isArray(list)) return [];
+        // Give old entries (saved before this update) an id so they can be deleted
+        let changed = false;
+        list.forEach((item) => {
+          if (!item.id) {
+            item.id = makeId();
+            changed = true;
+          }
+        });
+        if (changed) setEntries(list);
+        return list;
+      } catch {
+        return [];
+      }
+    }
+
+    function setEntries(list) {
+      localStorage.setItem("behappy_entries", JSON.stringify(list));
+    }
+
+    function formatDate(item) {
+      // New entries store a timestamp, so the date follows the chosen language
+      if (item.ts) {
+        const locale = currentLang === "en" ? "en-GB" : "ar-IQ";
+        return new Date(item.ts).toLocaleString(locale);
+      }
+      return item.date || "";
+    }
+
+    // ---------- Favourites ----------
+    function getFavs() {
+      try {
+        const list = JSON.parse(localStorage.getItem("behappy_favs") || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setFavs(list) {
+      localStorage.setItem("behappy_favs", JSON.stringify(list));
+    }
+
+    function favKey(q, lang) {
+      return lang + ":" + hashStr(q.text).toString(36);
+    }
+
+    function toggleFav() {
+      if (!currentQuote) return;
+      const k = favKey(currentQuote, currentLang);
+      const favs = getFavs();
+      const i = favs.findIndex((f) => f.k === k);
+      if (i >= 0) {
+        favs.splice(i, 1);
+      } else {
+        favs.unshift({
+          k,
+          lang: currentLang,
+          text: currentQuote.text,
+          answer: currentQuote.answer || "",
+          tag: currentQuote.tag || "",
+          ts: Date.now()
+        });
+      }
+      setFavs(favs);
+      renderQuote();
+      renderFavs();
+    }
+
+    function renderFavs() {
+      const t = UI[currentLang];
+      const favs = getFavs();
+      const box = el("favList");
+      el("favEmpty").hidden = favs.length > 0;
+      box.innerHTML = favs
+        .map((f) => {
+          const dir = f.lang === "en" ? "ltr" : "rtl";
+          const txt = shareText(f, true);
+          return `
+          <div class="entry-item fav-item" dir="${dir}">
+            <p class="entry-body">${escapeHtml(f.text)}</p>
+            ${f.answer ? `<p class="fav-answer">${escapeHtml((UI[f.lang] || t).answerPrefix + f.answer)}</p>` : ""}
+            <div class="fav-actions" dir="${t.dir}">
+              <a class="small-btn" href="${escapeHtml(waLink(txt))}" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="small-btn" href="${escapeHtml(tgLink(txt))}" target="_blank" rel="noopener">Telegram</a>
+              <button type="button" class="small-btn" data-copy="${escapeHtml(f.k)}">${escapeHtml(t.copyBtn)}</button>
+              <button type="button" class="small-btn danger" data-unfav="${escapeHtml(f.k)}">${escapeHtml(t.removeBtn)}</button>
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    // ---------- Sharing ----------
+    function appSignature() {
+      // Add the app link only when running from the real site (GitHub Pages)
+      const onSite = /github\.io$/.test(location.hostname);
+      return "\n\n— Be happy 😊" + (onSite ? "\n" + location.origin + location.pathname : "");
+    }
+
+    function shareText(q, withAnswer) {
+      const lang = q.lang || currentLang;
+      let txt = q.text;
+      if (withAnswer && q.answer) txt += "\n" + (UI[lang] || UI[currentLang]).answerPrefix + q.answer;
+      return txt + appSignature();
+    }
+
+    function waLink(txt) {
+      return "https://wa.me/?text=" + encodeURIComponent(txt);
+    }
+
+    function tgLink(txt) {
+      return "https://t.me/share/url?url=" + encodeURIComponent(txt);
+    }
+
+    function updateShareLinks() {
+      if (!currentQuote) return;
+      const txt = shareText(currentQuote, answerShown);
+      el("shareWhatsapp").href = waLink(txt);
+      el("shareTelegram").href = tgLink(txt);
+    }
+
+    function renderQuote() {
+      const t = UI[currentLang];
+      const q = currentQuote || t.quotes[0];
+      el("quoteText").textContent = q.text;
+      el("quoteTag").textContent = q.tag ? `# ${q.tag}` : "";
+      el("dailyBadge").hidden = !isDaily;
+      el("backToDailyBtn").hidden = isDaily;
+      const fav = getFavs().some((f) => f.k === favKey(q, currentLang));
+      el("favBtn").textContent = fav ? "♥" : "♡";
+      el("favBtn").setAttribute("aria-pressed", fav ? "true" : "false");
+      el("favBtn").setAttribute("aria-label", fav ? t.favRemove : t.favAdd);
+      el("favBtn").title = fav ? t.favRemove : t.favAdd;
+      updateShareLinks();
+      const hasAnswer = typeof q.answer === "string" && q.answer.length > 0;
+      el("answerWrap").hidden = !hasAnswer;
+      el("answerText").hidden = !(hasAnswer && answerShown);
+      el("answerText").textContent = hasAnswer ? t.answerPrefix + q.answer : "";
+      el("answerBtn").textContent = answerShown ? t.hideAnswer : t.showAnswer;
+      el("answerBtn").setAttribute("aria-expanded", answerShown ? "true" : "false");
+    }
+
+    el("answerBtn").addEventListener("click", () => {
+      answerShown = !answerShown;
+      renderQuote();
+    });
+
+    function renderMoods() {
+      const t = UI[currentLang];
+      const grid = el("moodGrid");
+      grid.innerHTML = "";
+      t.moods.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSelected = selectedMood === m.id;
+        btn.className = "mood-btn" + (isSelected ? " selected" : "");
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.innerHTML = `<span class="emoji" aria-hidden="true">${m.emoji}</span><span>${escapeHtml(m.label)}</span>`;
+        btn.onclick = () => {
+          selectedMood = selectedMood === m.id ? null : m.id;
+          renderMoods();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderEntries() {
+      const t = UI[currentLang];
+      const list = getEntries();
+      const container = el("entryList");
+      container.innerHTML = "";
+      list.forEach((item) => {
+        const moodObj = t.moods.find((m) => m.id === item.mood);
+        const moodLabel = moodObj ? `${moodObj.emoji} ${moodObj.label}` : "";
+        const div = document.createElement("div");
+        div.className = "entry-item";
+        div.innerHTML = `
+          <div class="entry-head">
+            <strong>${escapeHtml(moodLabel)}</strong>
+            <span class="entry-meta">
+              <span>${escapeHtml(formatDate(item))}</span>
+              <button type="button" class="delete-btn" data-id="${escapeHtml(item.id)}">${escapeHtml(t.deleteBtn)}</button>
+            </span>
+          </div>
+          ${item.note ? `<p class="entry-body">${escapeHtml(item.note)}</p>` : ""}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function applyLanguage(lang) {
+      currentLang = UI[lang] ? lang : "ckb";
+      localStorage.setItem("behappy_lang", currentLang);
+      const t = UI[currentLang];
+
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === currentLang);
+      });
+
+      el("appSub").textContent = t.appSub;
+      el("nextQuoteBtn").textContent = t.nextQuote;
+      el("copyQuoteBtn").textContent = t.copyQuote;
+      el("moodTitle").textContent = t.moodTitle;
+      el("noteInput").placeholder = t.placeholder;
+      el("noteLabel").textContent = t.noteLabel;
+      el("saveEntryBtn").textContent = t.saveEntry;
+      el("clearEntriesBtn").textContent = t.clearEntries;
+      el("installTitle").textContent = t.installTitle;
+      el("installSub").textContent = t.installSub;
+      el("installBtn").textContent = t.installBtn;
+      el("statusNote").textContent = "";
+      el("dailyBadge").textContent = t.dailyBadge;
+      el("backToDailyBtn").textContent = t.backToDaily;
+      el("shareBtn").textContent = t.share;
+      el("shareMore").textContent = t.shareMore;
+      el("favTitle").textContent = t.favTitle;
+      el("favEmpty").textContent = t.favEmpty;
+      el("backupTitle").textContent = t.backupTitle;
+      el("backupDesc").textContent = t.backupDesc;
+      el("exportBtn").textContent = t.exportBtn;
+      el("importBtn").textContent = t.importBtn;
+      el("backupStatus").textContent = "";
+
+      if (messagesLoaded) showDaily();
+      renderMoods();
+      renderEntries();
+      renderFavs();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    el("nextQuoteBtn").addEventListener("click", nextQuote);
+    el("backToDailyBtn").addEventListener("click", showDaily);
+    el("favBtn").addEventListener("click", toggleFav);
+
+    el("shareBtn").addEventListener("click", () => {
+      const panel = el("sharePanel");
+      panel.hidden = !panel.hidden;
+      el("shareBtn").setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      updateShareLinks();
+    });
+
+    // The phone's own share sheet, where the browser supports it
+    if (navigator.share) el("shareMore").hidden = false;
+    el("shareMore").addEventListener("click", () => {
+      if (!currentQuote) return;
+      navigator.share({ text: shareText(currentQuote, answerShown) }).catch(() => {});
+    });
+
+    el("favList").addEventListener("click", async (e) => {
+      const t = UI[currentLang];
+      const unfav = e.target.closest("[data-unfav]");
+      if (unfav) {
+        setFavs(getFavs().filter((f) => f.k !== unfav.dataset.unfav));
+        renderFavs();
+        renderQuote();
+        return;
+      }
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) {
+        const f = getFavs().find((x) => x.k === copyBtn.dataset.copy);
+        if (!f) return;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(shareText(f, true));
+          ok = true;
+        } catch {
+          ok = fallbackCopy(shareText(f, true));
+        }
+        copyBtn.textContent = ok ? t.copied : t.copyFailed;
+        setTimeout(() => (copyBtn.textContent = UI[currentLang].copyBtn), 1500);
+      }
+    });
+
+    // ---------- Backup ----------
+    el("exportBtn").addEventListener("click", () => {
+      const t = UI[currentLang];
+      const entries = getEntries();
+      const favorites = getFavs();
+      if (!entries.length && !favorites.length) {
+        el("backupStatus").textContent = t.nothingToExport;
+        return;
+      }
+      const data = { app: "behappy", version: 1, exportedAt: new Date().toISOString(), entries, favorites };
+      try {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const d = new Date();
+        const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        a.href = url;
+        a.download = "behappy-backup-" + stamp + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        el("backupStatus").textContent = t.exportDone;
+      } catch {
+        el("backupStatus").textContent = t.exportFailed;
+      }
+    });
+
+    el("importBtn").addEventListener("click", () => el("importFile").click());
+
+    el("importFile").addEventListener("change", async () => {
+      const t = UI[currentLang];
+      const file = el("importFile").files[0];
+      el("importFile").value = "";
+      if (!file) return;
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        data = null;
+      }
+      if (!data || data.app !== "behappy" || !Array.isArray(data.entries) || !Array.isArray(data.favorites)) {
+        el("backupStatus").textContent = t.importBad;
+        return;
+      }
+      // Merge: keep what is already here, add only what is missing
+      const entries = getEntries();
+      const haveIds = new Set(entries.map((x) => x.id));
+      let addedE = 0;
+      data.entries.forEach((x) => {
+        if (!x || typeof x !== "object") return;
+        if (!x.id) x.id = makeId();
+        if (haveIds.has(x.id)) return;
+        entries.push({
+          id: String(x.id),
+          mood: typeof x.mood === "string" ? x.mood : null,
+          note: typeof x.note === "string" ? x.note : "",
+          ts: typeof x.ts === "number" ? x.ts : undefined,
+          date: typeof x.date === "string" ? x.date : undefined
+        });
+        haveIds.add(x.id);
+        addedE++;
+      });
+      entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      setEntries(entries);
+
+      const favs = getFavs();
+      const haveKeys = new Set(favs.map((f) => f.k));
+      let addedF = 0;
+      data.favorites.forEach((f) => {
+        if (!f || typeof f.text !== "string" || typeof f.k !== "string" || haveKeys.has(f.k)) return;
+        favs.push({
+          k: f.k,
+          lang: UI[f.lang] ? f.lang : "ckb",
+          text: f.text,
+          answer: typeof f.answer === "string" ? f.answer : "",
+          tag: typeof f.tag === "string" ? f.tag : "",
+          ts: typeof f.ts === "number" ? f.ts : Date.now()
+        });
+        haveKeys.add(f.k);
+        addedF++;
+      });
+      setFavs(favs);
+
+      el("backupStatus").textContent = t.importDone.replace("{e}", addedE).replace("{f}", addedF);
+      renderEntries();
+      renderFavs();
+      renderQuote();
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    el("copyQuoteBtn").addEventListener("click", async () => {
+      const t = UI[currentLang];
+      let text = el("quoteText").textContent;
+      if (currentQuote && currentQuote.answer && answerShown) {
+        text += "\n" + t.answerPrefix + currentQuote.answer;
+      }
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        ok = fallbackCopy(text);
+      }
+      if (ok) {
+        el("copyQuoteBtn").textContent = t.copied;
+        setTimeout(() => {
+          el("copyQuoteBtn").textContent = UI[currentLang].copyQuote;
+        }, 1500);
+      } else {
+        el("statusNote").textContent = t.copyFailed;
+      }
+    });
+
+    el("saveEntryBtn").addEventListener("click", () => {
+      const t = UI[currentLang];
+      const note = el("noteInput").value.trim();
+      if (!selectedMood && !note) {
+        el("statusNote").textContent = t.needMoodOrNote;
+        return;
+      }
+      const entries = getEntries();
+      entries.unshift({
+        id: makeId(),
+        mood: selectedMood,
+        note,
+        ts: Date.now()
+      });
+      setEntries(entries);
+      el("noteInput").value = "";
+      selectedMood = null;
+      el("statusNote").textContent = t.savedMsg;
+      renderMoods();
+      renderEntries();
+    });
+
+    // In-page confirm box (works everywhere, unlike the browser's confirm())
+    function askConfirm(message) {
+      const t = UI[currentLang];
+      const backdrop = el("confirmBackdrop");
+      el("confirmText").textContent = message;
+      el("confirmYes").textContent = t.yes;
+      el("confirmNo").textContent = t.no;
+      const lastFocus = document.activeElement;
+      backdrop.classList.add("show");
+      el("confirmNo").focus();
+      return new Promise((resolve) => {
+        const done = (answer) => {
+          backdrop.classList.remove("show");
+          el("confirmYes").onclick = null;
+          el("confirmNo").onclick = null;
+          backdrop.onclick = null;
+          document.removeEventListener("keydown", onKey);
+          if (lastFocus && lastFocus.focus) lastFocus.focus();
+          resolve(answer);
+        };
+        const onKey = (e) => {
+          if (e.key === "Escape") done(false);
+        };
+        el("confirmYes").onclick = () => done(true);
+        el("confirmNo").onclick = () => done(false);
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) done(false);
+        };
+        document.addEventListener("keydown", onKey);
+      });
+    }
+
+    el("clearEntriesBtn").addEventListener("click", async () => {
+      const t = UI[currentLang];
+      if (getEntries().length === 0) {
+        el("statusNote").textContent = t.nothingToClear;
+        return;
+      }
+      if (!(await askConfirm(t.confirmClear))) return;
+      localStorage.removeItem("behappy_entries");
+      el("statusNote").textContent = t.clearedMsg;
+      renderEntries();
+    });
+
+    el("entryList").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".delete-btn");
+      if (!btn) return;
+      const t = UI[currentLang];
+      if (!(await askConfirm(t.confirmDelete))) return;
+      const entries = getEntries().filter((item) => item.id !== btn.dataset.id);
+      setEntries(entries);
+      el("statusNote").textContent = t.deletedMsg;
+      renderEntries();
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      el("installBanner").classList.add("show");
+    });
+
+    el("installBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      el("installBanner").classList.remove("show");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    applyLanguage(currentLang);
+    loadMessages();
+  </script>
+</body>
+</html>
