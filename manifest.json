@@ -1,0 +1,25 @@
+{
+  "name": "Be happy",
+  "short_name": "Be happy",
+  "description": "Trilingual positivity and mood journal PWA (Kurdish, Arabic, English)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF7ED",
+  "theme_color": "#F97316",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23F97316'/%3E%3Ccircle cx='96' cy='96' r='60' fill='%23FFF7ED'/%3E%3Ccircle cx='74' cy='83' r='8' fill='%231F2937'/%3E%3Ccircle cx='118' cy='83' r='8' fill='%231F2937'/%3E%3Cpath d='M66 108c9 16 22 24 30 24s21-8 30-24' stroke='%231F2937' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23F97316'/%3E%3Ccircle cx='256' cy='256' r='160' fill='%23FFF7ED'/%3E%3Ccircle cx='196' cy='220' r='20' fill='%231F2937'/%3E%3Ccircle cx='316' cy='220' r='20' fill='%231F2937'/%3E%3Cpath d='M176 288c24 42 58 64 80 64s56-22 80-64' stroke='%231F2937' stroke-width='24' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
