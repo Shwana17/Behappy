@@ -2,7 +2,7 @@
 <html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Be happy — دڵخۆش بە</title>
@@ -566,6 +566,9 @@
       left: 50%;
       bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       transform: translate(-50%, 140%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       max-width: min(92vw, 440px);
       width: max-content;
       display: flex;
@@ -584,6 +587,9 @@
 
     .toast.show {
       transform: translate(-50%, 0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .toast-btn {
@@ -609,6 +615,61 @@
     .small-btn.danger:hover {
       color: #B91C1C;
     }
+
+    /* Slim top bar: only the language switch and the reminder bell */
+    .topbar {
+      flex-direction: row;
+      justify-content: space-between;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0 2px;
+      margin-bottom: 12px;
+    }
+
+    .bell-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .bell-dot {
+      position: absolute;
+      top: 6px;
+      inset-inline-end: 7px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #16A34A;
+      border: 2px solid var(--surface);
+    }
+
+    .rem-modal { max-width: 400px; max-height: 88vh; overflow-y: auto; }
+    .rem-modal .section-title { margin-top: 0; }
+    .rem-toggle {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; margin: 4px 0 12px; cursor: pointer;
+    }
+    .rem-toggle input { width: 20px; height: 20px; accent-color: var(--btn); }
+    .rem-list { display: grid; gap: 8px; margin-bottom: 10px; }
+    .rem-row { display: flex; align-items: center; gap: 8px; }
+    .rem-row .rem-num { width: 22px; text-align: center; color: var(--muted); font-weight: 700; }
+    .rem-row input[type="time"] {
+      flex: 1; font: inherit; font-size: 1rem; padding: 9px 10px;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-soft); color: var(--text); direction: ltr;
+    }
+    .rem-row .delete-btn { flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -622,18 +683,12 @@
     </div>
 
     <header class="topbar">
-      <div class="brand">
-
-        <div>
-          <h1 id="appTitle" class="brand-title"><img class="brand-logo" src="./icons/logo-header.png" alt="Be happy" width="257" height="240" /></h1>
-          <p id="appSub" class="brand-sub">وزەی ئەرێنی و تۆماری هەستەکان</p>
-        </div>
-      </div>
-
+      <h1 id="appTitle" class="sr-only">Be happy</h1>
       <div class="lang-group" role="group" aria-label="Language switcher">
         <button class="lang-btn active" data-lang="ckb" type="button">کوردی</button>
         <button class="lang-btn" data-lang="en" type="button">EN</button>
       </div>
+      <button id="bellBtn" class="bell-btn" type="button" aria-label="ئاگادارکردنەوە">🔔<span id="bellDot" class="bell-dot" hidden></span></button>
     </header>
 
     <section class="card">
@@ -706,6 +761,22 @@
     <button id="toastBtn" class="toast-btn" type="button" hidden></button>
   </div>
 
+  <div id="remBackdrop" class="modal-backdrop">
+    <div class="modal rem-modal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
+      <h3 id="remTitle" class="section-title">🔔 ئاگادارکردنەوە</h3>
+      <p id="remDesc" class="muted-note"></p>
+      <label class="rem-toggle"><input id="remOn" type="checkbox" /> <span id="remOnLabel"></span></label>
+      <div id="remList" class="rem-list"></div>
+      <button id="remAdd" class="btn btn-soft" type="button"></button>
+      <p id="remCount" class="muted-note"></p>
+      <div id="remStatus" class="status-note" role="status" aria-live="polite"></div>
+      <div class="btn-row">
+        <button id="remSave" class="btn btn-primary" type="button"></button>
+        <button id="remClose" class="btn btn-soft" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="confirmBackdrop" class="modal-backdrop">
     <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmText">
       <p id="confirmText"></p>
@@ -739,6 +810,22 @@
         dailyBadge: "🌅 پەیامی ئەمڕۆ",
         updatedMsg: "ئەپەکە نوێ کرایەوە ✨",
         privacyLink: "سیاسەتی تایبەتمەندی",
+        bellLabel: "ئاگادارکردنەوە",
+        remTitle: "🔔 ئاگادارکردنەوە",
+        remDesc: "تا ١٠ کاتی جیاواز لە ڕۆژدا هەڵبژێرە. لە هەر کاتێکدا پەیامێکی جوانت بۆ دێت.",
+        remOn: "ئاگادارکردنەوە چالاک بێت",
+        remAdd: "+ کاتێک زیاد بکە",
+        remCount: "{n} لە ١٠ کات",
+        remFull: "گەیشتیتە ١٠ کات.",
+        remSave: "پاشەکەوتکردن",
+        remClose: "داخستن",
+        remSaved: "پاشەکەوت کرا ✓",
+        remOff: "ئاگادارکردنەوە ناچالاک کرا.",
+        remNoTimes: "تکایە لانیکەم یەک کات زیاد بکە.",
+        remDenied: "ڕێگە نەدرا. لە ڕێکخستنەکانی مۆبایلەکەت ڕێگە بە ئاگادارکردنەوەی Be happy بدە.",
+        remUnsupported: "ئەم براوزەرە ئاگادارکردنەوە پشتگیری ناکات. لە ئایفۆن، سەرەتا ئەپەکە بخە سەر شاشەی سەرەکی (Add to Home Screen).",
+        remDelete: "لابردن",
+        remLocalOnly: "پاشەکەوت کرا. بەڵام پەیوەندی بە سێرڤەرەوە نەکرا، بۆیە ئێستا تەنها کاتێک ئەپەکە کراوەیە ئاگادارکردنەوە دێت.",
         updateReady: "وەشانێکی نوێ ئامادەیە",
         updateNow: "نوێکردنەوە",
         backToDaily: "↩ پەیامی ئەمڕۆ",
@@ -807,6 +894,22 @@
         dailyBadge: "🌅 Today's message",
         updatedMsg: "The app was updated ✨",
         privacyLink: "Privacy policy",
+        bellLabel: "Reminders",
+        remTitle: "🔔 Reminders",
+        remDesc: "Pick up to 10 different times a day. At each time you get one uplifting note.",
+        remOn: "Reminders on",
+        remAdd: "+ Add a time",
+        remCount: "{n} of 10 times",
+        remFull: "You've reached 10 times.",
+        remSave: "Save",
+        remClose: "Close",
+        remSaved: "Saved ✓",
+        remOff: "Reminders are off.",
+        remNoTimes: "Please add at least one time.",
+        remDenied: "Permission was blocked. Allow notifications for Be happy in your phone settings.",
+        remUnsupported: "This browser doesn't support notifications. On iPhone, first add the app to your Home Screen.",
+        remDelete: "Remove",
+        remLocalOnly: "Saved, but the reminder server couldn't be reached, so for now reminders only arrive while the app is open.",
         updateReady: "A new version is ready",
         updateNow: "Update",
         backToDaily: "↩ Today's message",
@@ -1161,7 +1264,8 @@
         b.classList.toggle("active", b.dataset.lang === currentLang);
       });
 
-      el("appSub").textContent = t.appSub;
+      el("bellBtn").setAttribute("aria-label", t.bellLabel);
+      el("bellBtn").title = t.bellLabel;
       el("nextQuoteBtn").textContent = t.nextQuote;
       el("copyQuoteBtn").textContent = t.copyQuote;
       el("moodTitle").textContent = t.moodTitle;
@@ -1188,6 +1292,7 @@
       el("privacyLink").href = currentLang === "en" ? "./privacy.html#en" : "./privacy.html";
 
       if (messagesLoaded) showDaily();
+      if (typeof saveLangForReminders === "function") saveLangForReminders();
       renderMoods();
       renderEntries();
       renderFavs();
@@ -1495,7 +1600,7 @@
 
     function safeToReload() {
       const typing = el("noteInput").value.trim().length > 0;
-      const dialogOpen = el("confirmBackdrop").classList.contains("show");
+      const dialogOpen = el("confirmBackdrop").classList.contains("show") || el("remBackdrop").classList.contains("show");
       return !typing && !dialogOpen;
     }
 
@@ -1529,6 +1634,236 @@
         setTimeout(() => showToast(UI[currentLang].updatedMsg), 600);
       }
     } catch {}
+
+
+    // ---------- Reminders (up to 10 times a day, one note each time) ----------
+    // Address of the reminder server (Cloudflare Worker). Empty = reminders only while the app is open.
+    const PUSH_SERVER = "";
+    const PUSH_OK_KEY = "behappy_push_ok";
+    const REM_KEY = "behappy_reminders";
+    const REM_SENT_KEY = "behappy_rem_sent";
+    const REM_MAX = 10;
+    let remDraft = [];
+
+    function validTime(v) {
+      return typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+    }
+
+    function getRem() {
+      try {
+        const r = JSON.parse(localStorage.getItem(REM_KEY) || "{}");
+        const times = Array.isArray(r.times) ? r.times.filter(validTime) : [];
+        return { on: r.on === true, times: [...new Set(times)].sort().slice(0, REM_MAX) };
+      } catch {
+        return { on: false, times: [] };
+      }
+    }
+
+    function setRem(r) {
+      localStorage.setItem(REM_KEY, JSON.stringify(r));
+      el("bellDot").hidden = !(r.on && r.times.length);
+    }
+
+    function notifSupported() {
+      return "Notification" in window && "serviceWorker" in navigator;
+    }
+
+
+    function b64urlToBytes(s) {
+      const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4));
+      return Uint8Array.from(b, (c) => c.charCodeAt(0));
+    }
+
+    function sameKey(sub, keyBytes) {
+      const k = sub.options && sub.options.applicationServerKey;
+      if (!k) return false;
+      const a = new Uint8Array(k);
+      return a.length === keyBytes.length && a.every((v, i) => v === keyBytes[i]);
+    }
+
+    function postServer(path, data) {
+      // text/plain keeps the request simple for the browser
+      return fetch(PUSH_SERVER + path, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
+    }
+
+    // Tell the reminder server our times, so reminders come even when the app is closed
+    async function syncPush(r) {
+      if (!PUSH_SERVER || !notifSupported() || !("PushManager" in window)) return false;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!r.on || !r.times.length) {
+          if (sub) {
+            await postServer("/unsubscribe", { endpoint: sub.endpoint }).catch(() => {});
+            await sub.unsubscribe().catch(() => {});
+          }
+          localStorage.removeItem(PUSH_OK_KEY);
+          return false;
+        }
+        if (Notification.permission !== "granted") return false;
+        const keyRes = await fetch(PUSH_SERVER + "/key", { cache: "no-store" });
+        const keyBytes = b64urlToBytes((await keyRes.json()).key);
+        if (sub && !sameKey(sub, keyBytes)) {
+          await sub.unsubscribe().catch(() => {});
+          sub = null;
+        }
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes });
+        if (!sub || !sub.endpoint) throw new Error("no endpoint");
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        const res = await postServer("/subscribe", { endpoint: sub.endpoint, times: r.times, tz });
+        if (!res.ok) throw new Error("server");
+        localStorage.setItem(PUSH_OK_KEY, todayKey());
+        return true;
+      } catch {
+        localStorage.removeItem(PUSH_OK_KEY);
+        return false;
+      }
+    }
+
+    // The service worker reads the chosen language from here, to pick the reminder message
+    function saveLangForReminders() {
+      if (!("caches" in window)) return;
+      caches.open("behappy-cache").then((c) => c.put("./__lang", new Response(currentLang))).catch(() => {});
+    }
+
+    function renderRemList() {
+      const t = UI[currentLang];
+      const list = el("remList");
+      list.textContent = "";
+      remDraft.forEach((v, i) => {
+        const row = document.createElement("div");
+        row.className = "rem-row";
+        const num = document.createElement("span");
+        num.className = "rem-num";
+        num.textContent = String(i + 1);
+        const input = document.createElement("input");
+        input.type = "time";
+        input.value = v;
+        input.addEventListener("change", () => { remDraft[i] = input.value; });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-btn";
+        del.textContent = t.remDelete;
+        del.addEventListener("click", () => { remDraft.splice(i, 1); renderRemList(); });
+        row.append(num, input, del);
+        list.appendChild(row);
+      });
+      el("remAdd").disabled = remDraft.length >= REM_MAX;
+      el("remCount").textContent = remDraft.length >= REM_MAX ? t.remFull : t.remCount.replace("{n}", remDraft.length);
+    }
+
+    function openRem() {
+      const t = UI[currentLang];
+      const r = getRem();
+      remDraft = r.times.length ? r.times.slice() : ["09:00"];
+      el("remTitle").textContent = t.remTitle;
+      el("remDesc").textContent = t.remDesc;
+      el("remOnLabel").textContent = t.remOn;
+      el("remAdd").textContent = t.remAdd;
+      el("remSave").textContent = t.remSave;
+      el("remClose").textContent = t.remClose;
+      el("remOn").checked = r.on;
+      el("remStatus").textContent = notifSupported() ? "" : t.remUnsupported;
+      renderRemList();
+      el("remBackdrop").classList.add("show");
+    }
+
+    function closeRem() {
+      el("remBackdrop").classList.remove("show");
+    }
+
+    el("bellBtn").addEventListener("click", openRem);
+    el("remClose").addEventListener("click", closeRem);
+    el("remBackdrop").addEventListener("click", (e) => { if (e.target === el("remBackdrop")) closeRem(); });
+    el("remAdd").addEventListener("click", () => {
+      if (remDraft.length >= REM_MAX) return;
+      // Suggest a time 2 hours after the last one
+      const last = remDraft[remDraft.length - 1] || "07:00";
+      const h = (parseInt(last.slice(0, 2), 10) + 2) % 24;
+      remDraft.push(String(h).padStart(2, "0") + last.slice(2));
+      renderRemList();
+    });
+
+    el("remSave").addEventListener("click", async () => {
+      const t = UI[currentLang];
+      const times = [...new Set(remDraft.filter(validTime))].sort().slice(0, REM_MAX);
+      const on = el("remOn").checked;
+      if (on && !times.length) { el("remStatus").textContent = t.remNoTimes; return; }
+      if (on) {
+        if (!notifSupported()) { el("remStatus").textContent = t.remUnsupported; return; }
+        let perm = Notification.permission;
+        if (perm === "default") perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          el("remOn").checked = false;
+          setRem({ on: false, times });
+          el("remStatus").textContent = t.remDenied;
+          return;
+        }
+      }
+      setRem({ on, times });
+      remDraft = times.slice();
+      renderRemList();
+      el("remSave").disabled = true;
+      const viaServer = await syncPush({ on, times });
+      el("remSave").disabled = false;
+      closeRem();
+      if (on && PUSH_SERVER && !viaServer) showToast(t.remLocalOnly);
+      else showToast(on ? t.remSaved : t.remOff);
+    });
+
+    // Pick a message for this day and this time: each time of the day gets its own note
+    function reminderNote(time) {
+      const list = allQuotes(currentLang);
+      if (!list.length) return null;
+      return list[hashStr(todayKey() + "|" + time) % list.length];
+    }
+
+    function sendReminder(time) {
+      const q = reminderNote(time);
+      if (!q) return;
+      const body = q.text;
+      const opts = { body, icon: "./icons/icon-192.png", badge: "./icons/favicon-64.png", tag: "behappy-" + time, data: { url: "./" } };
+      const reg = swReg ? Promise.resolve(swReg) : navigator.serviceWorker.ready;
+      reg.then((r) => r.showNotification("Be happy", opts)).catch(() => {
+        try { new Notification("Be happy", opts); } catch {}
+      });
+    }
+
+    function checkReminders() {
+      const r = getRem();
+      if (!r.on || !r.times.length || !notifSupported() || Notification.permission !== "granted") return;
+      if (!messagesLoaded) return;
+      // The server sends them: don't send a second copy from here
+      if (PUSH_SERVER && localStorage.getItem(PUSH_OK_KEY)) return;
+      const now = new Date();
+      const day = todayKey();
+      let sent;
+      try { sent = JSON.parse(localStorage.getItem(REM_SENT_KEY) || "{}"); } catch { sent = {}; }
+      if (sent.day !== day) sent = { day, times: [] };
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      let changed = false;
+      r.times.forEach((tm) => {
+        const m = parseInt(tm.slice(0, 2), 10) * 60 + parseInt(tm.slice(3), 10);
+        // Send at the chosen minute (allow a few minutes' delay while the phone is asleep)
+        if (nowMin >= m && nowMin - m <= 5 && !sent.times.includes(tm)) {
+          sent.times.push(tm);
+          changed = true;
+          sendReminder(tm);
+        }
+      });
+      if (changed) localStorage.setItem(REM_SENT_KEY, JSON.stringify(sent));
+    }
+
+    setRem(getRem());
+    setInterval(checkReminders, 20 * 1000);
+    // Once a day, refresh the server with our times (and time zone, if we travelled)
+    window.addEventListener("load", () => {
+      const r = getRem();
+      if (PUSH_SERVER && r.on && r.times.length && localStorage.getItem(PUSH_OK_KEY) !== todayKey()) {
+        setTimeout(() => syncPush(r), 3000);
+      }
+    });
+    document.addEventListener("visibilitychange", checkReminders);
 
     applyLanguage(currentLang);
     loadMessages();

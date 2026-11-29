@@ -105,3 +105,44 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+
+// ---------- Notifications ----------
+// Tapping a reminder opens the app (or brings it to the front if it is already open)
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) return c.focus();
+      }
+      return self.clients.openWindow("./");
+    })
+  );
+});
+
+// Ready for a reminder server later: a push message shows a note,
+// either the one sent with it or one picked from the saved messages.
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    let body = "";
+    try { body = (event.data && event.data.json().body) || ""; } catch {
+      try { body = event.data ? event.data.text() : ""; } catch {}
+    }
+    if (!body) {
+      try {
+        const langRes = await caches.match("./__lang");
+        const lang = langRes ? (await langRes.text()) === "en" ? "en" : "ckb" : "ckb";
+        const res = await caches.match("./messages.json");
+        const data = res ? await res.json() : null;
+        const list = data && Array.isArray(data[lang]) ? data[lang] : [];
+        if (list.length) body = list[Math.floor(Math.random() * list.length)].text;
+      } catch {}
+    }
+    await self.registration.showNotification("Be happy", {
+      body: body || "🌞",
+      icon: "./icons/icon-192.png",
+      badge: "./icons/favicon-64.png",
+      data: { url: "./" }
+    });
+  })());
+});
